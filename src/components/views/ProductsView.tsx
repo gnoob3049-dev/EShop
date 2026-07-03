@@ -3,7 +3,7 @@
 import { useProducts } from "@/context/ProductsContext";
 import { useRouter } from "@/context/RouterContext";
 import { ProductCard } from "@/components/ProductCard";
-import { SolariPanel, GrooveDivider, FlapButton, LoadingFlaps } from "@/components/solari";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
 import { Search, X, ArrowUpDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES } from "@/lib/types";
@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 
 type SortKey = "newest" | "price-asc" | "price-desc";
 
-const SORT_LABELS: Record<SortKey, string> = {
-  newest: "NEWEST",
-  "price-asc": "PRICE ↑",
-  "price-desc": "PRICE ↓",
-};
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "Newest" },
+  { key: "price-asc", label: "Price: Low to High" },
+  { key: "price-desc", label: "Price: High to Low" },
+];
 
 export function ProductsView() {
   const { products, loading } = useProducts();
@@ -24,10 +24,11 @@ export function ProductsView() {
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("newest");
 
-  // pick up category from nav params (coming from home category tiles)
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync filter from URL param
-    if (params.category) setCategory(params.category);
+    if (params.category) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sync filter from URL param
+      setCategory(params.category);
+    }
   }, [params.category]);
 
   const filtered = useMemo(() => {
@@ -58,128 +59,145 @@ export function ProductsView() {
   }, [products, category, search, sort]);
 
   return (
-    <div className="space-y-6">
-      {/* header */}
-      <div>
-        <GrooveDivider label="DEPARTURE BOARD" />
-        <div className="flex items-end justify-between mt-3 flex-wrap gap-3">
-          <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em]">
-            ALL DEPARTURES
-          </h1>
-          <div className="text-xs text-amber-dim tracking-[0.2em]">
-            <span className="text-amber-glow">{filtered.length}</span> / {products.length} ITEMS
+    <div>
+      {/* Header */}
+      <section className="px-5 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-12 lg:pb-16">
+        <div className="max-w-[1400px] mx-auto">
+          <SectionLabel className="block mb-6">The collection</SectionLabel>
+          <div className="flex items-end justify-between gap-6 flex-wrap">
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[var(--ink)]">
+              All goods
+            </h1>
+            <p className="text-[14px] text-[var(--text-secondary)]">
+              <span className="text-[var(--ink)] tabular-nums">{filtered.length}</span> of {products.length}
+            </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* controls panel */}
-      <SolariPanel className="space-y-4">
-        {/* search */}
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-amber-dim pointer-events-none" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="SEARCH BY NAME OR DESCRIPTION..."
-            className="solari-input w-full h-10 pl-10 pr-10 text-sm"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-dim hover:text-amber-glow"
-              aria-label="Clear search"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+      <Divider />
 
-        {/* category + sort row */}
-        <div className="flex flex-col lg:flex-row gap-4 lg:items-center lg:justify-between">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] mr-1">FILTER:</span>
-            <CategoryChip
-              active={category === "all"}
-              onClick={() => {
-                setCategory("all");
-                navigate("products");
-              }}
-            >
-              ALL
-            </CategoryChip>
-            {CATEGORIES.map((c) => (
-              <CategoryChip
-                key={c}
-                active={category === c}
+      {/* Controls */}
+      <section className="px-5 sm:px-8 lg:px-12 py-8 lg:py-10 sticky top-16 lg:top-20 z-30 bg-white/90 backdrop-blur-xl border-b border-[var(--line)]">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8">
+            {/* Search */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 size-[18px] text-[var(--text-tertiary)]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search the collection"
+                className="w-full bg-transparent border-0 border-b border-[var(--line-strong)] pl-7 pr-8 py-2.5 text-[14px] text-[var(--ink)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--ink)] transition-colors duration-300"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--ink)] transition-colors"
+                  aria-label="Clear search"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+
+            {/* Categories */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <FilterChip
+                active={category === "all"}
                 onClick={() => {
-                  setCategory(c);
-                  navigate("products", { category: c });
+                  setCategory("all");
+                  navigate("products");
                 }}
               >
-                {c.toUpperCase()}
-              </CategoryChip>
-            ))}
-          </div>
+                All
+              </FilterChip>
+              {CATEGORIES.map((c) => (
+                <FilterChip
+                  key={c}
+                  active={category === c}
+                  onClick={() => {
+                    setCategory(c);
+                    navigate("products", { category: c });
+                  }}
+                >
+                  {c}
+                </FilterChip>
+              ))}
+            </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1">
-              <ArrowUpDown className="size-3.5" /> SORT:
-            </span>
-            {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
-              <button
-                key={k}
-                onClick={() => setSort(k)}
-                className={cn(
-                  "solari-btn h-8 px-3 text-[10px]",
-                  sort === k
-                    ? "solari-btn-primary"
-                    : "text-amber-dim hover:text-amber-glow"
-                )}
+            {/* Sort */}
+            <div className="flex items-center gap-2 lg:ml-auto">
+              <ArrowUpDown className="size-4 text-[var(--text-tertiary)]" />
+              <div className="flex items-center gap-1">
+                {SORT_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.key}
+                    onClick={() => setSort(opt.key)}
+                    className={cn(
+                      "text-[12px] px-3 py-1.5 rounded-full transition-colors duration-300",
+                      sort === opt.key
+                        ? "bg-[var(--ink)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--ink)]"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Grid */}
+      <section className="px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
+        <div className="max-w-[1400px] mx-auto">
+          {loading ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-14 lg:gap-x-8 lg:gap-y-20">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i}>
+                  <div className="product-stage aspect-[4/5] mb-5 animate-pulse" />
+                  <div className="h-3 w-16 bg-[var(--bg-warm)] mb-2" />
+                  <div className="h-4 w-32 bg-[var(--bg-warm)]" />
+                </div>
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="py-24 text-center">
+              <p className="font-display text-3xl text-[var(--ink)] mb-3">
+                Nothing here yet
+              </p>
+              <p className="text-[var(--text-secondary)] mb-8">
+                Try a different search or clear your filters.
+              </p>
+              <PremiumButton
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("all");
+                  setSort("newest");
+                  navigate("products");
+                }}
               >
-                {SORT_LABELS[k]}
-              </button>
-            ))}
-          </div>
+                Reset filters
+              </PremiumButton>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-14 lg:gap-x-8 lg:gap-y-20">
+              {filtered.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          )}
         </div>
-      </SolariPanel>
-
-      {/* grid */}
-      {loading ? (
-        <div className="solari-panel-deep p-10 text-center">
-          <LoadingFlaps text="SCANNING DEPARTURES" housed duration={1800} className="text-lg" />
-          <div className="text-xs text-amber-dim mt-3 tracking-[0.3em]">PLEASE STAND BY...</div>
-        </div>
-      ) : filtered.length === 0 ? (
-        <SolariPanel className="text-center py-12">
-          <div className="text-amber-glow text-lg mb-2">NO DEPARTURES FOUND</div>
-          <div className="text-amber-dim text-sm">
-            Try a different search or clear your filters.
-          </div>
-          <FlapButton
-            className="mt-4"
-            onClick={() => {
-              setSearch("");
-              setCategory("all");
-              setSort("newest");
-              navigate("products");
-            }}
-          >
-            RESET FILTERS
-          </FlapButton>
-        </SolariPanel>
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {filtered.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      )}
+      </section>
     </div>
   );
 }
 
-function CategoryChip({
+function FilterChip({
   active,
   onClick,
   children,
@@ -192,8 +210,10 @@ function CategoryChip({
     <button
       onClick={onClick}
       className={cn(
-        "solari-btn h-8 px-3 text-[10px]",
-        active ? "solari-btn-primary" : "text-amber-dim hover:text-amber-glow"
+        "text-[12px] px-3.5 py-1.5 rounded-full transition-colors duration-300 border",
+        active
+          ? "bg-[var(--ink)] text-white border-[var(--ink)]"
+          : "bg-transparent text-[var(--text-secondary)] border-[var(--line-strong)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
       )}
     >
       {children}

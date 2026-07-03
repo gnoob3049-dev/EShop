@@ -59,9 +59,9 @@ function AutoSeeder() {
 
 function Shell() {
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#1a1a1a" }}>
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 w-full">
         <CurrentView />
       </main>
       <Footer />

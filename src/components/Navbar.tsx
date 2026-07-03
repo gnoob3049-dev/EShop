@@ -4,170 +4,187 @@ import { useEffect, useState } from "react";
 import { useRouter, type View } from "@/context/RouterContext";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
-import { FlapText } from "@/components/solari";
-import { ShoppingBag, LogOut, User as UserIcon, Shield, Clock } from "lucide-react";
+import { ShoppingBag, User, LogOut, Shield, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-function LiveClock() {
-  const [now, setNow] = useState<string>("");
-  useEffect(() => {
-    const update = () => {
-      const d = new Date();
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      const ss = String(d.getSeconds()).padStart(2, "0");
-      setNow(`${hh}:${mm}:${ss}`);
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="hidden sm:flex items-center gap-2 text-amber-dim text-xs tracking-[0.2em]">
-      <Clock className="size-3.5" />
-      <span className="solari-blink text-amber-glow">{now}</span>
-      <span className="text-amber-dim/60">LOCAL</span>
-    </div>
-  );
-}
 
 export function Navbar() {
   const { view, navigate } = useRouter();
   const { itemCount } = useCart();
   const { user, isAdmin, logout } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems: { label: string; view: View }[] = [
-    { label: "HOME", view: "home" },
-    { label: "DEPARTURES", view: "products" },
-    { label: "MY ORDERS", view: "orders" },
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const go = (v: View) => navigate(v);
+  const go = (v: View) => {
+    navigate(v);
+    setMobileOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-40">
-      <div className="solari-panel-deep border-b border-[#333]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
-          {/* top strip */}
-          <div className="flex items-center justify-between h-14">
-            {/* logo */}
-            <button
-              onClick={() => go("home")}
-              className="flex items-center gap-2 group"
-              aria-label="ShopEasy home"
-            >
-              <span className="inline-flex items-center justify-center size-7 solari-flap text-amber-glow text-lg">
-                S
-              </span>
-              <span className="text-base sm:text-lg tracking-[0.25em] text-amber-glow group-hover:text-amber-bright transition-colors">
-                <FlapText text="SHOPEASY" duration={0.4} stagger={0.03} keyOnText={false} />
-              </span>
-              <span className="hidden md:inline text-[10px] text-amber-dim tracking-[0.3em] ml-2 border-l border-[#333] pl-3">
-                DEPARTURE BOARD
-              </span>
-            </button>
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-300",
+        scrolled
+          ? "bg-white/85 backdrop-blur-xl border-b border-[var(--line)]"
+          : "bg-white border-b border-transparent"
+      )}
+    >
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between h-16 lg:h-20">
+          {/* Left — nav links (desktop) */}
+          <nav className="hidden lg:flex items-center gap-9">
+            <NavLink active={view === "home"} onClick={() => go("home")}>
+              Home
+            </NavLink>
+            <NavLink active={view === "products"} onClick={() => go("products")}>
+              Shop
+            </NavLink>
+            <NavLink active={view === "orders"} onClick={() => go("orders")}>
+              Orders
+            </NavLink>
+          </nav>
 
-            <LiveClock />
+          {/* Mobile menu button */}
+          <button
+            className="lg:hidden p-2 -ml-2 text-[var(--ink)]"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
 
-            {/* user actions */}
-            <div className="flex items-center gap-2">
-              {user ? (
-                <div className="flex items-center gap-2">
-                  <span className="hidden sm:flex items-center gap-1.5 text-[11px] text-amber-dim tracking-widest">
-                    <UserIcon className="size-3.5" />
-                    <span className="text-amber-glow max-w-[8rem] truncate">{user.name}</span>
-                  </span>
-                  {isAdmin && (
-                    <button
-                      onClick={() => go("admin")}
-                      className={cn(
-                        "solari-btn h-8 px-2.5 text-[10px]",
-                        view === "admin" && "text-amber-bright"
-                      )}
-                      title="Admin dashboard"
-                    >
-                      <Shield className="size-3.5" />
-                      <span className="hidden sm:inline">ADMIN</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={() => {
-                      logout();
-                      go("home");
-                    }}
-                    className="solari-btn solari-btn-danger h-8 px-2.5 text-[10px]"
-                    title="Log out"
-                  >
-                    <LogOut className="size-3.5" />
-                    <span className="hidden sm:inline">EXIT</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => go("login")}
-                    className={cn("solari-btn h-8 px-3 text-[10px]", view === "login" && "text-amber-bright")}
-                  >
-                    LOGIN
-                  </button>
-                  <button
-                    onClick={() => go("register")}
-                    className={cn(
-                      "solari-btn solari-btn-primary h-8 px-3 text-[10px]",
-                      view === "register" && "ring-1 ring-amber/40"
-                    )}
-                  >
-                    BOARD
-                  </button>
-                </div>
-              )}
+          {/* Center — wordmark */}
+          <button
+            onClick={() => go("home")}
+            className="font-display text-xl lg:text-2xl tracking-tight text-[var(--ink)] absolute left-1/2 -translate-x-1/2"
+            aria-label="ShopEasy home"
+          >
+            ShopEasy
+          </button>
 
-              {/* cart */}
+          {/* Right — account + cart */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {user ? (
+              <div className="flex items-center gap-1">
+                {isAdmin && (
+                  <button
+                    onClick={() => go("admin")}
+                    className="p-2.5 text-[var(--ink)] hover:bg-[var(--bg-warm)] rounded-full transition-colors duration-300"
+                    aria-label="Admin"
+                    title="Admin"
+                  >
+                    <Shield className="size-[18px]" />
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    logout();
+                    go("home");
+                  }}
+                  className="p-2.5 text-[var(--ink)] hover:bg-[var(--bg-warm)] rounded-full transition-colors duration-300 hidden sm:inline-flex"
+                  aria-label="Log out"
+                  title="Log out"
+                >
+                  <LogOut className="size-[18px]" />
+                </button>
+              </div>
+            ) : (
               <button
-                onClick={() => go("cart")}
-                className={cn(
-                  "solari-btn h-8 px-3 text-[10px] relative",
-                  view === "cart" && "text-amber-bright"
-                )}
-                aria-label={`Cart, ${itemCount} items`}
+                onClick={() => go("login")}
+                className="p-2.5 text-[var(--ink)] hover:bg-[var(--bg-warm)] rounded-full transition-colors duration-300"
+                aria-label="Account"
+                title="Sign in"
               >
-                <ShoppingBag className="size-3.5" />
-                <span className="hidden sm:inline">CART</span>
-                {itemCount > 0 && (
-                  <span className="inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 ml-1 bg-amber text-[#1a1a1a] text-[10px] font-bold solari-flap">
-                    {itemCount > 99 ? "99+" : itemCount}
-                  </span>
-                )}
+                <User className="size-[18px]" />
               </button>
-            </div>
+            )}
+
+            {/* Cart */}
+            <button
+              onClick={() => go("cart")}
+              className="relative p-2.5 text-[var(--ink)] hover:bg-[var(--bg-warm)] rounded-full transition-colors duration-300"
+              aria-label={`Cart, ${itemCount} items`}
+            >
+              <ShoppingBag className="size-[18px]" />
+              {itemCount > 0 && (
+                <span className="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 bg-[var(--ink)] text-white text-[9px] font-semibold rounded-full">
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* nav row */}
-        <div className="solari-groove" />
-        <nav className="max-w-7xl mx-auto px-3 sm:px-6">
-          <div className="flex items-center gap-1 overflow-x-auto h-10">
-            {navItems.map((item) => (
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-[var(--line)] bg-white">
+          <nav className="px-5 py-4 flex flex-col">
+            {[
+              { v: "home" as View, l: "Home" },
+              { v: "products" as View, l: "Shop" },
+              { v: "orders" as View, l: "Orders" },
+              ...(isAdmin ? [{ v: "admin" as View, l: "Admin" }] : []),
+            ].map((item) => (
               <button
-                key={item.view}
-                onClick={() => go(item.view)}
+                key={item.v}
+                onClick={() => go(item.v)}
                 className={cn(
-                  "solari-btn border-transparent bg-transparent shadow-none h-8 px-3 text-[11px] whitespace-nowrap",
-                  view === item.view
-                    ? "text-amber-bright bg-[#2a2a2a]/60 border-[#333]"
-                    : "text-amber-dim hover:text-amber-glow hover:bg-transparent"
+                  "text-left py-3 text-base border-b border-[var(--line)] last:border-0 transition-colors",
+                  view === item.v ? "text-[var(--ink)]" : "text-[var(--text-secondary)]"
                 )}
               >
-                {item.label}
+                {item.l}
               </button>
             ))}
-            <div className="ml-auto hidden md:flex items-center gap-2 text-[10px] text-amber-dim tracking-[0.25em]">
-              <span className="solari-blink text-green-400">●</span>
-              <span>SYSTEM ONLINE</span>
-            </div>
-          </div>
-        </nav>
-      </div>
+            {user && (
+              <button
+                onClick={() => {
+                  logout();
+                  go("home");
+                }}
+                className="text-left py-3 text-base text-[var(--text-secondary)]"
+              >
+                Sign out
+              </button>
+            )}
+          </nav>
+        </div>
+      )}
     </header>
+  );
+}
+
+function NavLink({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "text-[13px] tracking-wide transition-colors duration-300 relative py-1",
+        active ? "text-[var(--ink)]" : "text-[var(--text-secondary)] hover:text-[var(--ink)]"
+      )}
+    >
+      {children}
+      <span
+        className={cn(
+          "absolute -bottom-0.5 left-0 right-0 h-px bg-[var(--ink)] transition-transform duration-300 origin-left",
+          active ? "scale-x-100" : "scale-x-0"
+        )}
+      />
+    </button>
   );
 }

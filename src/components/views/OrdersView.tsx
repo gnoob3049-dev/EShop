@@ -5,7 +5,7 @@ import { useRouter } from "@/context/RouterContext";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import type { Order } from "@/lib/types";
-import { SolariPanel, GrooveDivider, FlapButton, FlapText, LoadingFlaps } from "@/components/solari";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
 import { Lock, ChevronRight } from "lucide-react";
 
 export function OrdersView() {
@@ -29,102 +29,87 @@ export function OrdersView() {
 
   if (!user) {
     return (
-      <div className="space-y-6">
-        <GrooveDivider label="TRAVEL HISTORY" />
-        <SolariPanel deep className="text-center py-12">
-          <Lock className="size-10 text-amber-dim mx-auto mb-4" />
-          <div className="text-xl text-amber-glow tracking-[0.15em] mb-2">
-            <FlapText text="BOARDING PASS REQUIRED" stagger={0.04} />
-          </div>
-          <p className="text-amber-dim text-sm mb-6">Log in to view your travel history.</p>
-          <FlapButton variant="primary" onClick={() => navigate("login")}>
-            LOGIN
-          </FlapButton>
-        </SolariPanel>
+      <div className="px-5 sm:px-8 lg:px-12 py-32 text-center">
+        <Lock className="size-9 text-[var(--text-tertiary)] mx-auto mb-8" strokeWidth={1.25} />
+        <SectionLabel className="block mb-5">Your orders</SectionLabel>
+        <h1 className="font-display text-4xl lg:text-5xl tracking-tight text-[var(--ink)] mb-4">
+          Sign in to view your history
+        </h1>
+        <p className="text-[var(--text-secondary)] mb-10">
+          Your past orders live here once you&apos;re signed in.
+        </p>
+        <PremiumButton variant="accent" onClick={() => navigate("login")}>
+          Sign in
+        </PremiumButton>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <GrooveDivider label="TRAVEL HISTORY" />
-        <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em] mt-3">
-          MY ORDERS
-        </h1>
-      </div>
-
-      {loading ? (
-        <div className="solari-panel-deep p-10 text-center">
-          <LoadingFlaps text="RETRIEVING HISTORY" housed duration={1600} className="text-lg" />
+    <div>
+      <section className="px-5 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-8">
+        <div className="max-w-[1400px] mx-auto">
+          <SectionLabel className="block mb-6">History</SectionLabel>
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[var(--ink)]">
+            Your orders
+          </h1>
         </div>
-      ) : orders.length === 0 ? (
-        <SolariPanel deep className="text-center py-12">
-          <div className="text-amber-glow text-lg mb-2">NO TRIPS YET</div>
-          <p className="text-amber-dim text-sm mb-6">You haven't placed any orders.</p>
-          <FlapButton variant="primary" onClick={() => navigate("products")}>
-            START SHOPPING
-          </FlapButton>
-        </SolariPanel>
-      ) : (
-        <div className="space-y-3">
-          {orders.map((order, idx) => (
-            <SolariPanel key={order.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="solari-flap inline-flex items-center justify-center w-10 h-10 text-sm text-amber-dim">
-                    {String(orders.length - idx).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <div className="text-[10px] text-amber-dim tracking-[0.25em]">
-                      BOOKING REF
-                    </div>
-                    <div className="text-amber-glow tracking-wider">
-                      {order.id.slice(-8).toUpperCase()}
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[10px] text-amber-dim tracking-[0.25em]">STATUS</div>
-                  <div className="text-green-400">● {order.status.toUpperCase()}</div>
-                </div>
-              </div>
+      </section>
 
-              <GrooveDivider className="my-3" />
+      <Divider />
 
-              <div className="space-y-1">
-                {order.items.map((it, i) => (
-                  <div key={i} className="flex items-center justify-between text-xs">
-                    <span className="text-amber-glow">
-                      {it.quantity} × {it.name}
+      <section className="px-5 sm:px-8 lg:px-12 py-12 lg:py-20">
+        <div className="max-w-[1000px] mx-auto">
+          {loading ? (
+            <p className="text-[var(--text-secondary)]">Loading…</p>
+          ) : orders.length === 0 ? (
+            <div className="py-20 text-center">
+              <p className="font-display text-3xl text-[var(--ink)] mb-3">No orders yet</p>
+              <p className="text-[var(--text-secondary)] mb-8">
+                When you place an order, it&apos;ll appear here.
+              </p>
+              <PremiumButton variant="accent" onClick={() => navigate("products")}>
+                Start shopping
+              </PremiumButton>
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {orders.map((order, idx) => (
+                <div
+                  key={order.id}
+                  className="py-7 flex flex-wrap items-center justify-between gap-4 group cursor-pointer"
+                  onClick={() => navigate("confirmation", { orderId: order.id })}
+                >
+                  <div className="flex items-center gap-5">
+                    <span className="eyebrow-tight tabular-nums">
+                      {String(orders.length - idx).padStart(2, "0")}
                     </span>
-                    <span className="text-amber-dim">${(it.price * it.quantity).toFixed(2)}</span>
+                    <div>
+                      <p className="text-[15px] font-medium text-[var(--ink)] tabular-nums">
+                        {order.id.slice(-8).toUpperCase()}
+                      </p>
+                      <p className="text-[12px] text-[var(--text-tertiary)] mt-0.5">
+                        {new Date(order.createdAt).toLocaleDateString(undefined, {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })} · {order.items.length} {order.items.length === 1 ? "item" : "items"}
+                      </p>
+                    </div>
                   </div>
-                ))}
-              </div>
-
-              <GrooveDivider className="my-3" />
-
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[10px] text-amber-dim tracking-[0.2em]">
-                  {new Date(order.createdAt).toLocaleString()}
+                  <div className="flex items-center gap-5">
+                    <span className="tag-low">{order.status}</span>
+                    <span className="text-[16px] text-[var(--ink)] tabular-nums">
+                      ${order.total.toFixed(2)}
+                    </span>
+                    <ChevronRight className="size-4 text-[var(--text-tertiary)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all" />
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-lg text-amber-bright text-amber-glow">
-                    ${order.total.toFixed(2)}
-                  </span>
-                  <FlapButton
-                    size="sm"
-                    onClick={() => navigate("confirmation", { orderId: order.id })}
-                  >
-                    DETAILS <ChevronRight className="size-3.5" />
-                  </FlapButton>
-                </div>
-              </div>
-            </SolariPanel>
-          ))}
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </section>
     </div>
   );
 }

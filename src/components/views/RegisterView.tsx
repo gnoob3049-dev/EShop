@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/context/RouterContext";
 import { useAuth } from "@/context/AuthContext";
-import { SolariPanel, GrooveDivider, FlapButton, FlapText } from "@/components/solari";
-import { User, Mail, Lock, ArrowRight } from "lucide-react";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 export function RegisterView() {
@@ -18,13 +18,13 @@ export function RegisterView() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || password.length < 4) {
-      toast.error("Fill all fields (password min 4 chars)");
+      toast.error("All fields required (password min 4 chars)");
       return;
     }
     setSubmitting(true);
     try {
-      const user = await register(name.trim(), email.trim(), password);
-      toast.success(`Welcome aboard, ${user.name}`);
+      const u = await register(name.trim(), email.trim(), password);
+      toast.success(`Welcome aboard, ${u.name.split(" ")[0]}`);
       navigate("home");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Registration failed");
@@ -33,81 +33,66 @@ export function RegisterView() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6">
-      <div className="text-center">
-        <GrooveDivider label="NEW PASSENGER" />
-        <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em] mt-3">
-          <FlapText text="REGISTER" stagger={0.06} />
-        </h1>
-        <p className="text-amber-dim text-xs mt-1 tracking-[0.2em]">
-          ISSUE A NEW BOARDING PASS
-        </p>
-      </div>
+    <div className="px-5 sm:px-8 lg:px-12 py-20 lg:py-32">
+      <div className="max-w-md mx-auto">
+        <div className="text-center mb-12">
+          <SectionLabel className="block mb-6">Get started</SectionLabel>
+          <h1 className="font-display text-4xl lg:text-5xl tracking-tight text-[var(--ink)]">
+            Create account
+          </h1>
+        </div>
 
-      <SolariPanel deep glow>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <label className="block">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-              <User className="size-4" /> FULL NAME
-            </span>
+            <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">Full name</span>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="John Traveler"
+              placeholder="Jane Doe"
               required
-              className="solari-input w-full h-10 px-3 text-sm"
+              className="input-premium"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-              <Mail className="size-4" /> EMAIL
-            </span>
+            <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">Email</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="traveler@shopeasy.com"
+              placeholder="you@example.com"
               required
-              className="solari-input w-full h-10 px-3 text-sm"
+              className="input-premium"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-              <Lock className="size-4" /> PASSWORD
-            </span>
+            <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">Password</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="min 4 characters"
+              placeholder="Min. 4 characters"
               required
-              className="solari-input w-full h-10 px-3 text-sm"
+              className="input-premium"
             />
           </label>
 
-          <FlapButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            disabled={submitting}
-          >
-            {submitting ? "ISSUING PASS..." : (<>BOARD NOW <ArrowRight className="size-4" /></>)}
-          </FlapButton>
+          <PremiumButton type="submit" variant="accent" size="lg" className="w-full" disabled={submitting}>
+            {submitting ? "Creating account…" : (<>Create account <ArrowRight className="size-4" /></>)}
+          </PremiumButton>
         </form>
 
-        <GrooveDivider className="my-4" />
-        <div className="text-center text-xs text-amber-dim">
-          Already have a pass?{" "}
+        <Divider className="my-8" />
+        <p className="text-center text-[14px] text-[var(--text-secondary)]">
+          Already have an account?{" "}
           <button
             onClick={() => navigate("login")}
-            className="text-amber-glow hover:text-amber-bright underline underline-offset-4"
+            className="text-[var(--ink)] underline underline-offset-4 decoration-[var(--line-strong)] hover:decoration-[var(--ink)] transition-colors"
           >
-            Login here
+            Sign in
           </button>
-        </div>
-      </SolariPanel>
+        </p>
+      </div>
     </div>
   );
 }

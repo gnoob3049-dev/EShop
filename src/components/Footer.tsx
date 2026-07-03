@@ -1,7 +1,7 @@
 "use client";
 
-import { FlapText, GrooveDivider } from "@/components/solari";
 import { useRouter, type View } from "@/context/RouterContext";
+import { Divider } from "@/components/premium";
 
 export function Footer() {
   const { navigate } = useRouter();
@@ -9,63 +9,96 @@ export function Footer() {
 
   return (
     <footer className="mt-auto">
-      <GrooveDivider />
-      <div className="solari-panel-deep border-t-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
-            <div>
-              <div className="text-amber-glow tracking-[0.25em] mb-2">
-                <FlapText text="SHOPEASY" duration={0.4} stagger={0.03} keyOnText={false} />
-              </div>
-              <p className="text-amber-dim leading-relaxed max-w-xs">
-                A mechanical storefront. Board your cart, depart with your order.
-                All departures on time.
-              </p>
-            </div>
-
-            <div>
-              <div className="text-amber-dim tracking-[0.25em] mb-2">TERMINAL</div>
-              <ul className="space-y-1">
-                {(
-                  [
-                    ["home", "HOME"],
-                    ["products", "DEPARTURES"],
-                    ["cart", "BAGGAGE"],
-                    ["orders", "MY ORDERS"],
-                  ] as [View, string][]
-                ).map(([v, label]) => (
-                  <li key={v}>
-                    <button
-                      onClick={() => navigate(v)}
-                      className="text-amber-dim hover:text-amber-glow transition-colors tracking-widest"
-                    >
-                      › {label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <div className="text-amber-dim tracking-[0.25em] mb-2">STATUS</div>
-              <ul className="space-y-1 text-amber-dim">
-                <li className="flex items-center gap-2">
-                  <span className="solari-blink text-green-400">●</span> SYSTEM ONLINE
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-amber-glow">●</span> ALL DEPARTURES ON TIME
-                </li>
-                <li className="text-amber-dim/60">v1.0 · ANALOG EDITION</li>
-              </ul>
-            </div>
+      <Divider />
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
+        {/* Top — large editorial statement */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
+          <div className="lg:col-span-6">
+            <h3 className="font-display text-3xl lg:text-5xl tracking-tight text-[var(--ink)] leading-[1.05]">
+              Considered goods,
+              <br />
+              delivered quietly.
+            </h3>
+            <p className="mt-6 text-[15px] text-[var(--text-secondary)] max-w-md leading-relaxed">
+              A small storefront for objects worth keeping. No noise, no clutter
+              — just the things you choose, sent on their way.
+            </p>
           </div>
 
-          <GrooveDivider className="my-4" />
-
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] text-amber-dim tracking-[0.2em]">
-            <span>© {year} SHOPEASY DEPARTURE BOARD</span>
-            <span className="text-amber-dim/60">BUILT FOR THE NIGHT TRAIN</span>
+          <div className="lg:col-span-2 lg:col-start-8">
+            <p className="eyebrow mb-5">Shop</p>
+            <ul className="space-y-3">
+              {(
+                [
+                  ["home", "Home"],
+                  ["products", "All Goods"],
+                  ["cart", "Cart"],
+                  ["orders", "My Orders"],
+                ] as [View, string][]
+              ).map(([v, label]) => (
+                <li key={v}>
+                  <button
+                    onClick={() => navigate(v)}
+                    className="text-[14px] text-[var(--text-secondary)] hover:text-[var(--ink)] transition-colors duration-300"
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <div className="lg:col-span-2">
+            <p className="eyebrow mb-5">Account</p>
+            <ul className="space-y-3">
+              <li>
+                <button
+                  onClick={() => navigate("login")}
+                  className="text-[14px] text-[var(--text-secondary)] hover:text-[var(--ink)] transition-colors duration-300"
+                >
+                  Sign in
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("register")}
+                  className="text-[14px] text-[var(--text-secondary)] hover:text-[var(--ink)] transition-colors duration-300"
+                >
+                  Create account
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("admin")}
+                  className="text-[14px] text-[var(--text-secondary)] hover:text-[var(--ink)] transition-colors duration-300"
+                >
+                  Admin
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-2">
+            <p className="eyebrow mb-5">Studio</p>
+            <ul className="space-y-3 text-[14px] text-[var(--text-secondary)]">
+              <li>Curated since 2024</li>
+              <li>Shipped worldwide</li>
+              <li>Refined in detail</li>
+            </ul>
+          </div>
+        </div>
+
+        <Divider className="mt-16 lg:mt-24" />
+
+        {/* Bottom */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-display text-lg text-[var(--ink)]">ShopEasy</p>
+          <p className="text-[12px] text-[var(--text-tertiary)] tracking-wide">
+            © {year} ShopEasy. All rights reserved.
+          </p>
+          <p className="text-[12px] text-[var(--text-tertiary)] tracking-wide">
+            Crafted with care
+          </p>
         </div>
       </div>
     </footer>

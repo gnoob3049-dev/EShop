@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
-import { Share_Tech_Mono } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-const shareTechMono = Share_Tech_Mono({
-  variable: "--font-share-tech-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: "400",
   display: "swap",
 });
 
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
 export const metadata: Metadata = {
-  title: "ShopEasy // Departure Board",
+  title: "ShopEasy — Considered Goods",
   description:
-    "ShopEasy — a mechanical split-flap storefront. Browse the board, board your cart, depart with your order.",
-  keywords: ["ShopEasy", "ecommerce", "split-flap", "Solari", "departure board", "store"],
+    "ShopEasy. A quietly considered storefront. Curated objects, generous space, effortless checkout.",
+  keywords: ["ShopEasy", "ecommerce", "minimal", "considered goods", "store"],
   authors: [{ name: "ShopEasy" }],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
@@ -27,13 +33,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${shareTechMono.variable} antialiased`}
+        className={`${inter.variable} ${playfair.variable} antialiased`}
         style={{
-          backgroundColor: "#1a1a1a",
-          color: "#e8a840",
-          fontFamily: "var(--font-share-tech-mono), monospace",
+          backgroundColor: "#ffffff",
+          color: "#141414",
+          fontFamily: "var(--font-inter), Inter, sans-serif",
         }}
       >
         {children}

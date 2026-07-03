@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/context/RouterContext";
 import { useAuth } from "@/context/AuthContext";
-import { SolariPanel, GrooveDivider, FlapButton, FlapText } from "@/components/solari";
-import { Mail, Lock, ArrowRight, Info } from "lucide-react";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
 export function LoginView() {
@@ -22,9 +22,9 @@ export function LoginView() {
     }
     setSubmitting(true);
     try {
-      const user = await login(email.trim(), password);
-      toast.success(`Welcome back, ${user.name}`);
-      navigate(user.role === "admin" ? "admin" : "home");
+      const u = await login(email.trim(), password);
+      toast.success(`Welcome back, ${u.name.split(" ")[0]}`);
+      navigate(u.role === "admin" ? "admin" : "home");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Login failed");
       setSubmitting(false);
@@ -32,76 +32,60 @@ export function LoginView() {
   };
 
   return (
-    <div className="max-w-md mx-auto space-y-6">
-      <div className="text-center">
-        <GrooveDivider label="CHECK-IN" />
-        <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em] mt-3">
-          <FlapText text="LOGIN" stagger={0.06} />
-        </h1>
-        <p className="text-amber-dim text-xs mt-1 tracking-[0.2em]">
-          PRESENT YOUR BOARDING PASS
-        </p>
-      </div>
+    <div className="px-5 sm:px-8 lg:px-12 py-20 lg:py-32">
+      <div className="max-w-md mx-auto">
+        <div className="text-center mb-12">
+          <SectionLabel className="block mb-6">Welcome back</SectionLabel>
+          <h1 className="font-display text-4xl lg:text-5xl tracking-tight text-[var(--ink)]">
+            Sign in
+          </h1>
+        </div>
 
-      <SolariPanel deep glow>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <label className="block">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-              <Mail className="size-4" /> EMAIL
-            </span>
+            <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">Email</span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="traveler@shopeasy.com"
+              placeholder="you@example.com"
               required
-              className="solari-input w-full h-10 px-3 text-sm"
+              className="input-premium"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-              <Lock className="size-4" /> PASSWORD
-            </span>
+            <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">Password</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="solari-input w-full h-10 px-3 text-sm"
+              className="input-premium"
             />
           </label>
 
-          <FlapButton
-            type="submit"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            disabled={submitting}
-          >
-            {submitting ? "CHECKING IN..." : (<>CHECK IN <ArrowRight className="size-4" /></>)}
-          </FlapButton>
+          <PremiumButton type="submit" variant="accent" size="lg" className="w-full" disabled={submitting}>
+            {submitting ? "Signing in…" : (<>Sign in <ArrowRight className="size-4" /></>)}
+          </PremiumButton>
         </form>
 
-        <div className="solari-panel p-3 mt-4 flex items-start gap-2 text-[11px] text-amber-dim">
-          <Info className="size-3.5 shrink-0 mt-0.5" />
-          <div>
-            <div className="text-amber-glow mb-0.5">DEMO ADMIN ACCESS</div>
-            admin@shopeasy.com · admin123
-          </div>
+        <div className="mt-8 p-4 bg-[var(--bg-warm)] rounded-[var(--radius-md)] text-[12px] text-[var(--text-secondary)]">
+          <p className="eyebrow-tight mb-1 text-[var(--ink)]">Demo admin</p>
+          admin@shopeasy.com · admin123
         </div>
 
-        <GrooveDivider className="my-4" />
-        <div className="text-center text-xs text-amber-dim">
-          No boarding pass?{" "}
+        <Divider className="my-8" />
+        <p className="text-center text-[14px] text-[var(--text-secondary)]">
+          New here?{" "}
           <button
             onClick={() => navigate("register")}
-            className="text-amber-glow hover:text-amber-bright underline underline-offset-4"
+            className="text-[var(--ink)] underline underline-offset-4 decoration-[var(--line-strong)] hover:decoration-[var(--ink)] transition-colors"
           >
-            Register here
+            Create an account
           </button>
-        </div>
-      </SolariPanel>
+        </p>
+      </div>
     </div>
   );
 }

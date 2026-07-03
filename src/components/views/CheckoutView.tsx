@@ -5,8 +5,8 @@ import { useRouter } from "@/context/RouterContext";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
-import { SolariPanel, GrooveDivider, FlapButton, FlapText, LoadingFlaps } from "@/components/solari";
-import { ArrowLeft, ArrowRight, Lock, User as UserIcon, MapPin, Phone, Check } from "lucide-react";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
+import { ArrowLeft, Lock, Check } from "lucide-react";
 import { toast } from "sonner";
 
 export function CheckoutView() {
@@ -22,37 +22,33 @@ export function CheckoutView() {
 
   if (items.length === 0 && !submitting) {
     return (
-      <div className="space-y-6">
-        <GrooveDivider label="CHECKIN" />
-        <SolariPanel deep className="text-center py-12">
-          <div className="text-amber-glow text-lg mb-2">NO BAGGAGE TO CHECK</div>
-          <FlapButton variant="primary" onClick={() => navigate("products")} className="mt-4">
-            BROWSE DEPARTURES
-          </FlapButton>
-        </SolariPanel>
+      <div className="px-5 sm:px-8 lg:px-12 py-32 text-center">
+        <p className="font-display text-4xl text-[var(--ink)] mb-4">Nothing to check out</p>
+        <p className="text-[var(--text-secondary)] mb-8">Your bag is empty.</p>
+        <PremiumButton onClick={() => navigate("products")}>Shop the collection</PremiumButton>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="space-y-6">
-        <GrooveDivider label="CHECKIN" />
-        <SolariPanel deep className="text-center py-12">
-          <Lock className="size-10 text-amber-dim mx-auto mb-4" />
-          <div className="text-xl text-amber-glow tracking-[0.15em] mb-2">
-            <FlapText text="BOARDING PASS REQUIRED" stagger={0.04} />
-          </div>
-          <p className="text-amber-dim text-sm mb-6">
-            Please check in to complete your purchase.
-          </p>
-          <div className="flex items-center justify-center gap-3">
-            <FlapButton variant="primary" onClick={() => navigate("login")}>
-              LOGIN
-            </FlapButton>
-            <FlapButton onClick={() => navigate("register")}>REGISTER</FlapButton>
-          </div>
-        </SolariPanel>
+      <div className="px-5 sm:px-8 lg:px-12 py-32 text-center">
+        <Lock className="size-9 text-[var(--text-tertiary)] mx-auto mb-8" strokeWidth={1.25} />
+        <SectionLabel className="block mb-5">Almost there</SectionLabel>
+        <h1 className="font-display text-4xl lg:text-5xl tracking-tight text-[var(--ink)] mb-4">
+          Sign in to complete your order
+        </h1>
+        <p className="text-[var(--text-secondary)] mb-10">
+          Please sign in to proceed to checkout.
+        </p>
+        <div className="flex items-center justify-center gap-3">
+          <PremiumButton variant="accent" onClick={() => navigate("login")}>
+            Sign in
+          </PremiumButton>
+          <PremiumButton variant="outline" onClick={() => navigate("register")}>
+            Create account
+          </PremiumButton>
+        </div>
       </div>
     );
   }
@@ -77,7 +73,7 @@ export function CheckoutView() {
         customerName: form.name.trim(),
       });
       clearCart();
-      toast.success("Order dispatched!");
+      toast.success("Order placed");
       navigate("confirmation", { orderId: order.id });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to place order");
@@ -86,122 +82,117 @@ export function CheckoutView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <GrooveDivider label="CHECKIN" />
-        <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em] mt-3">
-          PASSENGER CHECK-IN
-        </h1>
-      </div>
+    <div>
+      <section className="px-5 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-8">
+        <div className="max-w-[1400px] mx-auto">
+          <SectionLabel className="block mb-6">Checkout</SectionLabel>
+          <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[var(--ink)]">
+            Almost yours
+          </h1>
+        </div>
+      </section>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
-        {/* form */}
-        <SolariPanel title="PASSENGER MANIFEST">
-          <div className="space-y-4">
-            <Field
-              icon={<UserIcon className="size-4" />}
-              label="FULL NAME"
-              value={form.name}
-              onChange={(v) => setForm((f) => ({ ...f, name: v }))}
-              placeholder="John Traveler"
-              required
-            />
-            <Field
-              icon={<MapPin className="size-4" />}
-              label="DELIVERY ADDRESS"
-              value={form.address}
-              onChange={(v) => setForm((f) => ({ ...f, address: v }))}
-              placeholder="123 Platform 9, Station Quarter"
-              required
-              textarea
-            />
-            <Field
-              icon={<Phone className="size-4" />}
-              label="PHONE NUMBER"
-              value={form.phone}
-              onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
-              placeholder="+1 555 000 1234"
-              required
-              type="tel"
-            />
+      <Divider />
 
-            <div className="solari-panel p-3 flex items-center gap-2 text-[11px] text-amber-dim">
-              <Lock className="size-3.5 shrink-0" />
-              <span>
-                Checking in as{" "}
-                <span className="text-amber-glow">{user.email}</span>. Your details
-                are transmitted over a secure channel.
-              </span>
+      <form onSubmit={handleSubmit} className="px-5 sm:px-8 lg:px-12 py-12 lg:py-20">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12 lg:gap-20">
+          {/* Form */}
+          <div>
+            <SectionLabel className="block mb-8">Delivery details</SectionLabel>
+            <div className="space-y-7 max-w-xl">
+              <Field
+                label="Full name"
+                value={form.name}
+                onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                placeholder="Jane Doe"
+                required
+              />
+              <Field
+                label="Delivery address"
+                value={form.address}
+                onChange={(v) => setForm((f) => ({ ...f, address: v }))}
+                placeholder="123 Quiet Lane, Suite 4, Portland, OR 97201"
+                required
+                textarea
+              />
+              <Field
+                label="Phone number"
+                value={form.phone}
+                onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+                placeholder="+1 (555) 000 1234"
+                required
+                type="tel"
+              />
+            </div>
+
+            <div className="mt-10 flex items-center gap-2 text-[12px] text-[var(--text-tertiary)]">
+              <Lock className="size-3.5" />
+              Signed in as <span className="text-[var(--text-secondary)]">{user.email}</span>. Your details are transmitted securely.
             </div>
           </div>
-        </SolariPanel>
 
-        {/* summary */}
-        <div className="lg:sticky lg:top-32 h-fit">
-          <SolariPanel deep title="ORDER SUMMARY">
-            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-              {items.map((i) => (
-                <div key={i.productId} className="flex items-center gap-2 text-xs">
-                  <div className="w-10 h-10 shrink-0 border border-[#2a2a2a] overflow-hidden bg-[#0e0e0e]">
-                    <img
-                      src={i.imageUrl}
-                      alt={i.name}
-                      className="w-full h-full object-cover"
-                      style={{ filter: "brightness(0.8) sepia(0.2)" }}
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-amber-glow truncate">{i.name}</div>
-                    <div className="text-amber-dim text-[10px]">
-                      {i.quantity} × ${i.price.toFixed(2)}
+          {/* Summary */}
+          <div className="lg:sticky lg:top-28 h-fit">
+            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8">
+              <SectionLabel className="block mb-6">Order summary</SectionLabel>
+              <div className="space-y-4 max-h-72 overflow-y-auto pr-1 mb-6">
+                {items.map((i) => (
+                  <div key={i.productId} className="flex items-center gap-3">
+                    <div className="w-12 h-14 shrink-0 product-stage">
+                      <img src={i.imageUrl} alt={i.name} className="w-full h-full object-cover" />
                     </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] text-[var(--ink)] truncate">{i.name}</p>
+                      <p className="text-[11px] text-[var(--text-tertiary)]">Qty {i.quantity}</p>
+                    </div>
+                    <p className="text-[13px] text-[var(--ink)] tabular-nums">
+                      ${(i.price * i.quantity).toFixed(2)}
+                    </p>
                   </div>
-                  <div className="text-amber-bright">
-                    ${(i.price * i.quantity).toFixed(2)}
-                  </div>
+                ))}
+              </div>
+
+              <Divider className="mb-5" />
+              <div className="space-y-2 text-[13px] mb-5">
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">{itemCount} items</span>
+                  <span className="text-[var(--ink)] tabular-nums">${total.toFixed(2)}</span>
                 </div>
-              ))}
-            </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--text-secondary)]">Shipping</span>
+                  <span className="text-[var(--ink)]">Free</span>
+                </div>
+              </div>
+              <Divider className="mb-5" />
+              <div className="flex items-center justify-between mb-7">
+                <span className="text-[15px] font-medium text-[var(--ink)]">Total</span>
+                <span className="text-2xl text-[var(--ink)] tabular-nums">
+                  ${total.toFixed(2)}
+                </span>
+              </div>
 
-            <GrooveDivider className="my-3" />
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-amber-dim tracking-[0.2em]">{itemCount} ITEMS</span>
-              <span className="text-amber-glow">SUBTOTAL ${total.toFixed(2)}</span>
+              <PremiumButton
+                type="submit"
+                variant="accent"
+                size="lg"
+                className="w-full"
+                disabled={submitting}
+              >
+                {submitting ? "Placing order…" : (
+                  <>
+                    <Check className="size-4" /> Place order
+                  </>
+                )}
+              </PremiumButton>
+              <button
+                type="button"
+                onClick={() => navigate("cart")}
+                className="mt-4 text-[12px] text-[var(--text-tertiary)] hover:text-[var(--ink)] transition-colors inline-flex items-center gap-1.5 mx-auto"
+              >
+                <ArrowLeft className="size-3.5" /> Back to bag
+              </button>
             </div>
-            <GrooveDivider className="my-3" />
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-amber-dim tracking-[0.25em]">TOTAL FARE</span>
-              <span className="text-2xl text-amber-bright text-amber-glow">
-                ${total.toFixed(2)}
-              </span>
-            </div>
-
-            <FlapButton
-              type="submit"
-              variant="primary"
-              size="lg"
-              className="w-full mt-4"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <LoadingFlaps text="DISPATCHING" duration={1200} />...
-                </>
-              ) : (
-                <>
-                  <Check className="size-4" /> PLACE ORDER
-                </>
-              )}
-            </FlapButton>
-          </SolariPanel>
-
-          <FlapButton
-            variant="ghost"
-            onClick={() => navigate("cart")}
-            className="mt-3"
-          >
-            <ArrowLeft className="size-4" /> BACK TO BAGGAGE
-          </FlapButton>
+          </div>
         </div>
       </form>
     </div>
@@ -209,7 +200,6 @@ export function CheckoutView() {
 }
 
 function Field({
-  icon,
   label,
   value,
   onChange,
@@ -218,7 +208,6 @@ function Field({
   type = "text",
   textarea,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -229,8 +218,8 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1.5 mb-1.5">
-        {icon} {label} {required && <span className="text-amber-bright">*</span>}
+      <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">
+        {label} {required && <span className="text-[var(--text-tertiary)]">*</span>}
       </span>
       {textarea ? (
         <textarea
@@ -239,7 +228,7 @@ function Field({
           placeholder={placeholder}
           required={required}
           rows={3}
-          className="solari-input w-full px-3 py-2 text-sm resize-none"
+          className="input-premium"
         />
       ) : (
         <input
@@ -248,7 +237,7 @@ function Field({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           required={required}
-          className="solari-input w-full h-10 px-3 text-sm"
+          className="input-premium"
         />
       )}
     </label>

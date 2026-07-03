@@ -89,3 +89,43 @@ Stage Summary:
 - Stack adapted to environment: Next.js 16 API routes (instead of Express) + Prisma/SQLite (instead of MongoDB), preserving ALL requested features and the exact MERN-style API contract (register/login/products CRUD/orders).
 - Admin demo credentials: admin@shopeasy.com / admin123.
 - All pages, auth, role-based admin, cart persistence, order flow, product CRUD, search/filter/sort, and the full Solari visual language (flip animations, digit housings, loading flaps, groove dividers, recessed panels, ambient glow) are implemented and browser-verified.
+
+---
+Task ID: UI-REDESIGN
+Agent: main (frontend redesign)
+Task: Redesign ShopEasy UI with Ultra-Premium Minimalist design system (Apple / Stripe Press inspiration)
+
+Work Log:
+- Completely rewrote the UI layer from the Solari split-flap theme to an ultra-premium minimalist system. Backend (Prisma schema, all API routes, contexts, types, lib) untouched.
+- Rewrote `src/app/globals.css`: pure white #FFFFFF bg, deep charcoal #141414 text, single muted sage accent #87997a (hover #6f8262). Hairline dividers (#ededec). Mapped shadcn tokens onto minimalist palette so all shadcn components (Dialog, Select, Input, Table, Toast) inherit the look. Added premium primitives: `.btn-base/.btn-primary/.btn-accent/.btn-outline/.btn-ghost/.btn-link` (pill-shaped, 300ms transitions, primary inverts on hover), `.btn-sm/md/lg` sizes, `.input-premium` (thin border + focus ring), `.tag-sale/.tag-low/.tag-out/.tag-neutral`, `.product-stage` (borderless tile), `.hairline`, `.section-warm`, `.shadow-lift`, `.eyebrow` (tracked-out caps), `.font-display` (Playfair serif), fade-up/fade-in entrance animations, slim scrollbar.
+- Updated `src/app/layout.tsx`: Inter (sans) + Playfair Display (serif) via next/font/google, removed `dark` class, premium metadata, white body defaults.
+- Built `src/components/premium/` primitives: `PremiumButton` (primary/accent/outline/ghost/link variants, sm/md/lg sizes, pill, invert-on-hover), `SectionLabel` (tracked caps), `Divider` (hairline).
+- Rewrote `Navbar`: sticky, transparent→frosted-white-on-scroll (backdrop-blur), centered serif wordmark "ShopEasy", minimalist nav links with animated underline, cart icon with count badge, account/admin icons, mobile hamburger menu.
+- Rewrote `Footer`: editorial 12-col grid with oversized serif statement "Considered goods, delivered quietly.", hairline dividers, massive whitespace, three nav columns.
+- Rewrote `ProductCard`: borderless, floating on `.product-stage` (#f6f6f5 subtle tile), `aspect-[4/5]`, gentle `scale-[1.03]` over 600ms cubic-bezier on hover, circular "+" add button that fades in on hover (inverts on hover), typography-led info (eyebrow category + name + price), sage "Low stock" / "Sold out" tags only.
+- Rewrote `HomeView`: oversized serif hero "Objects worth keeping." (text-[104px] on lg) with asymmetrical 12-col grid (text col-7, CTA col-4 offset), editorial featured section with a large hero product (col-span-6) + smaller products breathing in remaining cols, warm-tone editorial statement section, category grid (hairline-divided cells).
+- Rewrote `ProductsView`: large serif "All goods" header, sticky frosted control bar (borderless-bottom search + filter chips + sort toggles), generous grid (gap-y-20).
+- Rewrote `ProductDetailView`: large sticky floating image, oversized serif name, prominent sage-accent pill "Add to bag" (most prominent element) + outline "Buy now" below, elegant circular qty controls, hairline-divided subtotal, availability/reference meta.
+- Rewrote `CartView`: serif "Shopping bag", hairline-divided item list with floating thumbnails, sticky summary card with sage "Checkout" pill.
+- Rewrote `CheckoutView`: serif "Almost yours", clean delivery form (`.input-premium`), sticky order summary with sage "Place order" pill.
+- Rewrote `OrderConfirmationView`: centered sage check circle, oversized serif "Thank you.", order manifest with hairline dividers, sage "Continue shopping".
+- Rewrote `OrdersView`: serif "Your orders", hairline-divided order rows with status tags + chevron.
+- Rewrote `LoginView`/`RegisterView`: centered serif headings, clean `.input-premium` forms, sage submit pills, demo-admin hint card.
+- Rewrote `AdminView`: serif "Dashboard" + "New product", hairline-divided 4-stat grid, refined product registry table (rounded card, hover rows, circular icon buttons that fill on hover), clean add/edit form with image upload (base64) + URL paste, soft delete-confirm modal with red destructive button.
+- Updated `StoreApp` shell: `bg-white`, removed fixed max-width/padding on main (each view manages its own editorial padding).
+- Deleted dead `src/components/solari/` folder (no longer imported anywhere).
+- Fixed lint: moved `react-hooks/set-state-in-effect` disable comment to correct line in ProductsView. `bun run lint` passes clean (0 errors, 0 warnings).
+
+Verification (Agent Browser, after clearing `.next` for fresh CSS compile):
+- Computed styles confirm theme: body bg rgb(255,255,255), color rgb(20,20,20), font Inter; `.btn-base` bg rgb(20,20,20) / radius 9999px (pill); `.product-stage` bg #f6f6f5; "Add to bag" button bg rgb(135,153,122)=sage #87997a, radius 9999px, padding 36px; "Buy now" = transparent outline.
+- CSS markers present in compiled stylesheet: btn-accent(2), font-display(20), 87997a(2), product-stage(1), input-premium(4), 141414(16). Fresh hash (03779172).
+- Home: oversized serif hero, editorial asymmetric featured grid, category grid, footer.
+- Add to cart → badge 0→1; product detail shows prominent sage Add to bag + outline Buy now + qty controls.
+- Cart → Checkout (sage Place order) → Confirmation "Thank you." → cart cleared to 0.
+- Admin login (admin@shopeasy.com/admin123) → Dashboard with stats + registry table + Edit/Delete; delete-confirm modal works.
+- Sticky footer: short login page content+footer exceeds viewport (footer pushed naturally); long pages push footer down correctly. Mobile (390px) layout renders correctly.
+- No console/runtime errors throughout.
+- Dev server running stably (PID 7206, port 3000).
+
+Stage Summary:
+- ShopEasy UI fully transformed from mechanical split-flap to ultra-premium minimalist (Apple/Stripe Press). Pure white, charcoal text, one sage accent reserved for primary CTAs (Add to bag, Checkout, Place order, Sign in) and sale/low-stock tags. Playfair Display serif hero headings + Inter body. Massive whitespace, editorial asymmetry, borderless floating product cards with gentle hover scale. Pill buttons with invert-on-hover. Sticky frosted header with minimalist cart icon. All backend logic, data models, API routes, auth, cart persistence, admin CRUD preserved and verified working end-to-end.

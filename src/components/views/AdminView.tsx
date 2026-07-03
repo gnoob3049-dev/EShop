@@ -6,16 +6,8 @@ import { useProducts } from "@/context/ProductsContext";
 import { api } from "@/lib/api";
 import type { Product } from "@/lib/types";
 import { CATEGORIES } from "@/lib/types";
+import { PremiumButton, SectionLabel, Divider } from "@/components/premium";
 import {
-  SolariPanel,
-  GrooveDivider,
-  FlapButton,
-  FlapText,
-  StatNumber,
-  LoadingFlaps,
-} from "@/components/solari";
-import {
-  Shield,
   Plus,
   Pencil,
   Trash2,
@@ -59,20 +51,18 @@ export function AdminView() {
 
   if (!user || !isAdmin) {
     return (
-      <div className="space-y-6">
-        <GrooveDivider label="RESTRICTED TERMINAL" />
-        <SolariPanel deep className="text-center py-12">
-          <Lock className="size-10 text-amber-dim mx-auto mb-4" />
-          <div className="text-xl text-amber-glow tracking-[0.15em] mb-2">
-            <FlapText text="ACCESS DENIED" stagger={0.04} />
-          </div>
-          <p className="text-amber-dim text-sm mb-6">
-            This terminal is restricted to station masters only.
-          </p>
-          <FlapButton variant="primary" onClick={() => (window.location.hash = "#/login")}>
-            LOGIN AS ADMIN
-          </FlapButton>
-        </SolariPanel>
+      <div className="px-5 sm:px-8 lg:px-12 py-32 text-center">
+        <Lock className="size-9 text-[var(--text-tertiary)] mx-auto mb-8" strokeWidth={1.25} />
+        <SectionLabel className="block mb-5">Restricted</SectionLabel>
+        <h1 className="font-display text-4xl lg:text-5xl tracking-tight text-[var(--ink)] mb-4">
+          Admin access required
+        </h1>
+        <p className="text-[var(--text-secondary)] mb-10">
+          This area is reserved for store administrators.
+        </p>
+        <PremiumButton variant="accent" onClick={() => (window.location.hash = "#/login")}>
+          Sign in as admin
+        </PremiumButton>
       </div>
     );
   }
@@ -111,9 +101,7 @@ export function AdminView() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => {
-      setForm((f) => ({ ...f, imageUrl: reader.result as string }));
-    };
+    reader.onload = () => setForm((f) => ({ ...f, imageUrl: reader.result as string }));
     reader.readAsDataURL(file);
   };
 
@@ -144,7 +132,7 @@ export function AdminView() {
         toast.success("Product updated");
       } else {
         await api.createProduct(payload);
-        toast.success("Product added to the board");
+        toast.success("Product added");
       }
       await refresh();
       closeForm();
@@ -173,296 +161,281 @@ export function AdminView() {
   const outStockCount = products.filter((p) => p.stock <= 0).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-end justify-between flex-wrap gap-3">
-        <div>
-          <GrooveDivider label="STATION MASTER TERMINAL" />
-          <h1 className="text-2xl sm:text-3xl text-amber-glow tracking-[0.15em] mt-3 flex items-center gap-2">
-            <Shield className="size-7" />
-            ADMIN DASHBOARD
-          </h1>
+    <div>
+      {/* Header */}
+      <section className="px-5 sm:px-8 lg:px-12 pt-16 lg:pt-24 pb-8">
+        <div className="max-w-[1400px] mx-auto flex items-end justify-between gap-6 flex-wrap">
+          <div>
+            <SectionLabel className="block mb-6">Admin</SectionLabel>
+            <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[var(--ink)]">
+              Dashboard
+            </h1>
+          </div>
+          <PremiumButton variant="primary" onClick={openAdd}>
+            <Plus className="size-4" /> New product
+          </PremiumButton>
         </div>
-        <FlapButton variant="primary" onClick={openAdd}>
-          <Plus className="size-4" /> ADD PRODUCT
-        </FlapButton>
-      </div>
+      </section>
 
-      {/* stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <AdminStat label="TOTAL PRODUCTS" value={products.length} />
-        <AdminStat label="STOCK VALUE" value={Math.round(totalStockValue)} prefix="$" />
-        <AdminStat label="LOW STOCK" value={lowStockCount} />
-        <AdminStat label="SOLD OUT" value={outStockCount} />
-      </div>
+      <Divider />
 
-      {/* form */}
+      {/* Stats */}
+      <section className="px-5 sm:px-8 lg:px-12 py-12 lg:py-16">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--line)] border border-[var(--line)]">
+          <Stat label="Products" value={products.length} />
+          <Stat label="Stock value" value={`$${Math.round(totalStockValue).toLocaleString()}`} />
+          <Stat label="Low stock" value={lowStockCount} />
+          <Stat label="Sold out" value={outStockCount} />
+        </div>
+      </section>
+
+      {/* Form */}
       {showForm && (
-        <SolariPanel deep title={editingId ? "EDIT PRODUCT" : "NEW PRODUCT"}>
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormField label="NAME" required>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Product name"
-                  required
-                  className="solari-input w-full h-10 px-3 text-sm"
-                />
-              </FormField>
-              <FormField label="CATEGORY" required>
-                <select
-                  value={form.category}
-                  onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                  className="solari-input w-full h-10 px-3 text-sm"
+        <section className="px-5 sm:px-8 lg:px-12 pb-12 lg:pb-16">
+          <div className="max-w-[1400px] mx-auto">
+            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8 lg:p-10 bg-white">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="font-display text-2xl lg:text-3xl tracking-tight text-[var(--ink)]">
+                  {editingId ? "Edit product" : "New product"}
+                </h2>
+                <button
+                  onClick={closeForm}
+                  className="size-9 rounded-full hover:bg-[var(--bg-warm)] flex items-center justify-center transition-colors"
+                  aria-label="Close"
                 >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c} className="bg-[#1a1a1a]">
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
-              <FormField label="PRICE ($)" required>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={form.price}
-                  onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                  placeholder="0.00"
-                  required
-                  className="solari-input w-full h-10 px-3 text-sm"
-                />
-              </FormField>
-              <FormField label="STOCK (units)" required>
-                <input
-                  type="number"
-                  min="0"
-                  value={form.stock}
-                  onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))}
-                  placeholder="0"
-                  required
-                  className="solari-input w-full h-10 px-3 text-sm"
-                />
-              </FormField>
-            </div>
+                  <X className="size-5" />
+                </button>
+              </div>
 
-            <FormField label="DESCRIPTION" required>
-              <textarea
-                value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                placeholder="Short description..."
-                required
-                rows={3}
-                className="solari-input w-full px-3 py-2 text-sm resize-none"
-              />
-            </FormField>
-
-            {/* image */}
-            <FormField label="PRODUCT IMAGE" required>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="w-24 h-24 shrink-0 border border-[#2a2a2a] overflow-hidden bg-[#0e0e0e] flex items-center justify-center">
-                  {form.imageUrl ? (
-                    <img
-                      src={form.imageUrl}
-                      alt="preview"
-                      className="w-full h-full object-cover"
-                      style={{ filter: "brightness(0.85) sepia(0.15)" }}
-                    />
-                  ) : (
-                    <ImageIcon className="size-8 text-amber-dim" />
-                  )}
-                </div>
-                <div className="flex-1 space-y-2">
-                  <div className="flex gap-2">
-                    <input
-                      ref={fileRef}
-                      type="file"
-                      accept="image/*"
-                      onChange={onFile}
-                      className="hidden"
-                    />
-                    <FlapButton
-                      type="button"
-                      size="sm"
-                      onClick={() => fileRef.current?.click()}
-                    >
-                      <Upload className="size-3.5" /> UPLOAD FILE
-                    </FlapButton>
-                  </div>
+              <form onSubmit={handleSave} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <FormField label="Name" required>
                   <input
                     type="text"
-                    value={form.imageUrl.startsWith("data:") ? "" : form.imageUrl}
-                    onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-                    placeholder="...or paste image URL"
-                    className="solari-input w-full h-9 px-3 text-xs"
+                    value={form.name}
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="Product name"
+                    required
+                    className="input-premium"
                   />
-                  <div className="text-[10px] text-amber-dim">
-                    {form.imageUrl.startsWith("data:")
-                      ? "✓ Image uploaded (base64)"
-                      : "JPG/PNG up to 2.5MB, or paste a URL"}
-                  </div>
+                </FormField>
+                <FormField label="Category" required>
+                  <select
+                    value={form.category}
+                    onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                    className="input-premium"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </FormField>
+                <FormField label="Price (USD)" required>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={form.price}
+                    onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+                    placeholder="0.00"
+                    required
+                    className="input-premium"
+                  />
+                </FormField>
+                <FormField label="Stock (units)" required>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.stock}
+                    onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))}
+                    placeholder="0"
+                    required
+                    className="input-premium"
+                  />
+                </FormField>
+                <div className="lg:col-span-2">
+                  <FormField label="Description" required>
+                    <textarea
+                      value={form.description}
+                      onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                      placeholder="A short, considered description…"
+                      required
+                      rows={3}
+                      className="input-premium"
+                    />
+                  </FormField>
                 </div>
-              </div>
-            </FormField>
 
-            <div className="flex gap-2 pt-2">
-              <FlapButton type="submit" variant="primary" disabled={saving}>
-                <Save className="size-4" /> {saving ? "SAVING..." : editingId ? "UPDATE" : "PUBLISH"}
-              </FlapButton>
-              <FlapButton type="button" onClick={closeForm}>
-                <X className="size-4" /> CANCEL
-              </FlapButton>
+                <div className="lg:col-span-2">
+                  <FormField label="Image" required>
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      <div className="w-24 h-28 shrink-0 product-stage flex items-center justify-center">
+                        {form.imageUrl ? (
+                          <img src={form.imageUrl} alt="preview" className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon className="size-7 text-[var(--text-tertiary)]" strokeWidth={1.25} />
+                        )}
+                      </div>
+                      <div className="flex-1 space-y-3">
+                        <input
+                          ref={fileRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={onFile}
+                          className="hidden"
+                        />
+                        <div className="flex gap-2">
+                          <PremiumButton type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+                            <Upload className="size-3.5" /> Upload file
+                          </PremiumButton>
+                        </div>
+                        <input
+                          type="text"
+                          value={form.imageUrl.startsWith("data:") ? "" : form.imageUrl}
+                          onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+                          placeholder="…or paste an image URL"
+                          className="input-premium"
+                        />
+                        <p className="text-[11px] text-[var(--text-tertiary)]">
+                          {form.imageUrl.startsWith("data:")
+                            ? "Image uploaded"
+                            : "JPG/PNG up to 2.5MB, or paste a URL"}
+                        </p>
+                      </div>
+                    </div>
+                  </FormField>
+                </div>
+
+                <div className="lg:col-span-2 flex gap-3 pt-2">
+                  <PremiumButton type="submit" variant="primary" disabled={saving}>
+                    <Save className="size-4" /> {saving ? "Saving…" : editingId ? "Update" : "Publish"}
+                  </PremiumButton>
+                  <PremiumButton type="button" variant="ghost" onClick={closeForm}>
+                    Cancel
+                  </PremiumButton>
+                </div>
+              </form>
             </div>
-          </form>
-        </SolariPanel>
+          </div>
+        </section>
       )}
 
-      {/* product list */}
-      <SolariPanel deep title={`PRODUCT REGISTRY · ${products.length}`}>
-        {loading ? (
-          <div className="text-center py-8">
-            <LoadingFlaps text="LOADING REGISTRY" housed duration={1500} />
+      {/* Registry */}
+      <section className="px-5 sm:px-8 lg:px-12 pb-24">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="flex items-end justify-between mb-8">
+            <SectionLabel>Product registry · {products.length}</SectionLabel>
           </div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-8 text-amber-dim text-sm">
-            No products yet. Add your first product.
-          </div>
-        ) : (
-          <div className="overflow-x-auto -mx-2">
-            <table className="w-full text-sm min-w-[640px]">
-              <thead>
-                <tr className="text-left text-[10px] text-amber-dim tracking-[0.2em] border-b border-[#333]">
-                  <th className="py-2 px-2 font-normal">#</th>
-                  <th className="py-2 px-2 font-normal">PRODUCT</th>
-                  <th className="py-2 px-2 font-normal">CATEGORY</th>
-                  <th className="py-2 px-2 font-normal text-right">PRICE</th>
-                  <th className="py-2 px-2 font-normal text-right">STOCK</th>
-                  <th className="py-2 px-2 font-normal text-right">ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {products.map((p, i) => (
-                  <tr
-                    key={p.id}
-                    className="border-b border-[#222] hover:bg-[#1f1f1f]/50 transition-colors"
-                  >
-                    <td className="py-2 px-2 text-amber-dim text-xs">
-                      {String(i + 1).padStart(2, "0")}
-                    </td>
-                    <td className="py-2 px-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-9 h-9 shrink-0 border border-[#2a2a2a] overflow-hidden bg-[#0e0e0e]">
-                          <img
-                            src={p.imageUrl}
-                            alt={p.name}
-                            className="w-full h-full object-cover"
-                            style={{ filter: "brightness(0.8) sepia(0.2)" }}
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-amber-glow truncate max-w-[180px]">{p.name}</div>
-                          <div className="text-[10px] text-amber-dim truncate max-w-[180px]">
-                            {p.id.slice(-6).toUpperCase()}
+
+          {loading ? (
+            <p className="text-[var(--text-secondary)] py-12">Loading…</p>
+          ) : products.length === 0 ? (
+            <div className="py-20 text-center">
+              <p className="font-display text-2xl text-[var(--ink)] mb-2">No products yet</p>
+              <p className="text-[var(--text-secondary)]">Add your first product to get started.</p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto border border-[var(--line)] rounded-[var(--radius-lg)]">
+              <table className="w-full text-[14px] min-w-[720px]">
+                <thead>
+                  <tr className="text-left border-b border-[var(--line)] bg-[var(--bg-warm)]">
+                    <th className="py-4 px-5 font-medium eyebrow-tight">Product</th>
+                    <th className="py-4 px-5 font-medium eyebrow-tight">Category</th>
+                    <th className="py-4 px-5 font-medium eyebrow-tight text-right">Price</th>
+                    <th className="py-4 px-5 font-medium eyebrow-tight text-right">Stock</th>
+                    <th className="py-4 px-5 font-medium eyebrow-tight text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p) => (
+                    <tr key={p.id} className="border-b border-[var(--line)] last:border-0 hover:bg-[var(--bg-warm)]/50 transition-colors">
+                      <td className="py-4 px-5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-12 shrink-0 product-stage">
+                            <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[var(--ink)] truncate max-w-[220px]">{p.name}</p>
+                            <p className="text-[11px] text-[var(--text-tertiary)] tabular-nums">{p.id.slice(-6).toUpperCase()}</p>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-2 px-2 text-amber-dim text-xs">{p.category}</td>
-                    <td className="py-2 px-2 text-right text-amber-glow">${p.price.toFixed(2)}</td>
-                    <td className="py-2 px-2 text-right">
-                      <span
-                        className={cn(
-                          "text-xs px-1.5 py-0.5 border",
-                          p.stock <= 0
-                            ? "badge-out-stock"
-                            : p.stock <= 5
-                            ? "badge-low-stock"
-                            : "badge-in-stock"
-                        )}
-                      >
-                        {p.stock}
-                      </span>
-                    </td>
-                    <td className="py-2 px-2">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          onClick={() => openEdit(p)}
-                          className="solari-btn h-8 w-8 p-0"
-                          aria-label={`Edit ${p.name}`}
-                        >
-                          <Pencil className="size-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setDeleteId(p.id)}
-                          className="solari-btn solari-btn-danger h-8 w-8 p-0"
-                          aria-label={`Delete ${p.name}`}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SolariPanel>
+                      </td>
+                      <td className="py-4 px-5 text-[var(--text-secondary)]">{p.category}</td>
+                      <td className="py-4 px-5 text-right text-[var(--ink)] tabular-nums">${p.price.toFixed(2)}</td>
+                      <td className="py-4 px-5 text-right">
+                        <span className={cn(
+                          "text-[12px] px-2.5 py-1 rounded-full",
+                          p.stock <= 0 ? "tag-out" : p.stock <= 5 ? "tag-low" : "tag-neutral"
+                        )}>
+                          {p.stock}
+                        </span>
+                      </td>
+                      <td className="py-4 px-5">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => openEdit(p)}
+                            className="size-9 rounded-full border border-[var(--line-strong)] flex items-center justify-center hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-white transition-all duration-300"
+                            aria-label={`Edit ${p.name}`}
+                          >
+                            <Pencil className="size-3.5" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteId(p.id)}
+                            className="size-9 rounded-full border border-[var(--line-strong)] flex items-center justify-center hover:border-[var(--destructive)] hover:bg-[var(--destructive)] hover:text-white transition-all duration-300"
+                            aria-label={`Delete ${p.name}`}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
 
-      {/* delete confirm */}
+      {/* Delete confirm modal */}
       {deleteId && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+          className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/40 backdrop-blur-sm animate-fade-in"
           onClick={() => setDeleteId(null)}
         >
-          <SolariPanel deep glow className="max-w-sm w-full" >
-            <div onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="solari-flap inline-flex items-center justify-center w-11 h-11 text-amber-bright">
-                  <AlertTriangle className="size-5" />
-                </div>
-                <div>
-                  <div className="text-amber-glow tracking-[0.15em]">CONFIRM REMOVAL</div>
-                  <div className="text-xs text-amber-dim">This cannot be undone.</div>
-                </div>
-              </div>
-              <p className="text-sm text-amber-dim mb-4">
-                Remove this product from the departure board?
-              </p>
-              <div className="flex gap-2">
-                <FlapButton variant="danger" onClick={confirmDelete} className="flex-1">
-                  <Trash2 className="size-4" /> DELETE
-                </FlapButton>
-                <FlapButton onClick={() => setDeleteId(null)} className="flex-1">
-                  CANCEL
-                </FlapButton>
-              </div>
+          <div
+            className="bg-white rounded-[var(--radius-lg)] max-w-sm w-full p-8 shadow-lift"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="size-12 rounded-full bg-[#fdecec] flex items-center justify-center mb-5">
+              <AlertTriangle className="size-5 text-[var(--destructive)]" />
             </div>
-          </SolariPanel>
+            <h3 className="font-display text-2xl tracking-tight text-[var(--ink)] mb-2">
+              Remove product?
+            </h3>
+            <p className="text-[14px] text-[var(--text-secondary)] mb-7">
+              This will permanently remove the product from your store. This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <PremiumButton variant="primary" className="flex-1 bg-[var(--destructive)] border-[var(--destructive)] hover:bg-white hover:text-[var(--destructive)]" onClick={confirmDelete}>
+                <Trash2 className="size-4" /> Delete
+              </PremiumButton>
+              <PremiumButton variant="ghost" className="flex-1" onClick={() => setDeleteId(null)}>
+                Cancel
+              </PremiumButton>
+            </div>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function AdminStat({
-  label,
-  value,
-  prefix,
-}: {
-  label: string;
-  value: number;
-  prefix?: string;
-}) {
+function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <SolariPanel className="text-center">
-      <div className="text-[10px] text-amber-dim tracking-[0.2em] mb-2">{label}</div>
-      <div className="text-xl sm:text-2xl">
-        <StatNumber value={value} prefix={prefix} digits={value >= 100 ? 3 : 2} />
-      </div>
-    </SolariPanel>
+    <div className="bg-white p-6 lg:p-8">
+      <p className="eyebrow-tight mb-3">{label}</p>
+      <p className="font-display text-3xl lg:text-4xl text-[var(--ink)] tabular-nums">{value}</p>
+    </div>
   );
 }
 
@@ -477,8 +450,8 @@ function FormField({
 }) {
   return (
     <label className="block">
-      <span className="text-[10px] text-amber-dim tracking-[0.25em] flex items-center gap-1 mb-1.5">
-        {label} {required && <span className="text-amber-bright">*</span>}
+      <span className="block text-[12px] font-medium text-[var(--ink)] mb-2 tracking-wide">
+        {label} {required && <span className="text-[var(--text-tertiary)]">*</span>}
       </span>
       {children}
     </label>
