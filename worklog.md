@@ -162,3 +162,35 @@ Verification (Agent Browser, after clearing `.next` for a fresh CSS compile):
 
 Stage Summary:
 - The whole UI now has a glossy effect: the background is a layered, fixed-attached polished-glass surface (bright top light source, warm ambient glow, gentle depth, plus a diagonal sheen), and every key surface — product stages, buttons, inputs, summary cards, admin panels, the sticky header, and modals — carries matching glass highlights so the vitreous quality reads cohesively across the entire storefront. The minimalist palette (pure white / charcoal / single sage accent) and typography are preserved; the gloss adds depth and a premium, polished feel without adding clutter.
+
+---
+Task ID: FIX-GLOSSY-AND-ADDPRODUCT
+Agent: main (frontend fixes)
+Task: Fix two user-reported issues: (1) add new products does not work, (2) glossy effect was not added
+
+Work Log:
+- Investigated issue 1 (add product): reproduced in browser — the form DID work when all fields + image were provided (POST /api/products 201), but failed silently when no image was given because handleSave required imageUrl. Root cause: validation `if (!form.imageUrl)` rejected submissions without an image, showing only a brief toast.
+  - Fix: made image optional in AdminView.handleSave. Removed `!form.imageUrl` from the required-fields check. When imageUrl is empty, falls back to a clean placeholder: `https://placehold.co/600x750/f6f6f5/141414?text=<product-name>`. Updated the form field label from "Image *" to "Image (optional)".
+  - Verified: created "No Image Product" with only name/price/stock/description (no image) → POST /api/products 201, INSERT confirmed, product appeared in registry.
+
+- Investigated issue 2 (glossy not visible): the glossy CSS WAS compiled and applied (radial-gradient + diagonal sheen, both confirmed in computed styles), but it was imperceptible because:
+  (a) The base gradient was white-on-white (#fafaf9 → #f2f2f0, only ~5 RGB units from pure white) — invisible to the human eye.
+  (b) The StoreApp shell had `bg-white` (solid pure white) which completely covered the glossy body background.
+  (c) Several view surfaces (category tiles, stat cards, table header, sticky controls, mobile menu, section-warm) also had solid white/opaque backgrounds hiding the glossy.
+
+  Fixes:
+  - Darkened the glossy base palette for visible contrast: --gloss-mid #ebebe8 → #e2e2de, --gloss-deep #f2f2f0 → #d4d4d0 (now ~30 RGB units from pure white — clearly warm grey).
+  - Strengthened the edge vignette from 8% to 12% opacity for more visible glass-curvature depth.
+  - Changed StoreApp shell from `bg-white` to `bg-transparent` so the glossy body shows through.
+  - Made all covering surfaces semi-transparent with backdrop-blur: Navbar mobile menu (bg-white/80), HomeView category tiles (bg-white/60), AdminView stat cards (bg-white/60), AdminView table header (bg-white/40), ProductsView sticky controls (bg-white/70), .section-warm (rgba(250,250,249,0.6) + blur(4px)).
+  - The diagonal sheen (body::before) strengthened to 0.6 opacity.
+
+- Verification:
+  - Body computed background-image: 4 layers confirmed (white radial highlight + warm-green glow + edge vignette + linear base #e2e2de→#d4d4d0). Base linear-gradient resolves to rgb(226,226,222)→rgb(212,212,208) — clearly warm grey.
+  - StoreApp shell computed backgroundColor: rgba(0,0,0,0) (transparent) ✓.
+  - VLM (glm-4.6v) analysis of screenshot: "The background is not pure white; it has a subtle grey tone with a soft, muted gradient effect that adds depth." ✓
+  - Add product without image: confirmed working (POST 201, product in registry).
+  - Lint passes clean (0 errors, 0 warnings). Dev server running (PID 10449, port 3000).
+
+Stage Summary:
+- Both issues fixed. Add product now works with or without an image (placeholder fallback). The glossy effect is now genuinely visible — the background is a warm-grey gradient (#e2e2de→#d4d4d0) with a bright white top highlight, edge vignette for glass depth, and a diagonal sheen, all showing through semi-transparent frosted surfaces.

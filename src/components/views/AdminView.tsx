@@ -107,8 +107,8 @@ export function AdminView() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.description.trim() || !form.price || !form.stock || !form.imageUrl) {
-      toast.error("All fields including image are required");
+    if (!form.name.trim() || !form.description.trim() || !form.price || !form.stock) {
+      toast.error("Name, description, price and stock are required");
       return;
     }
     const price = parseFloat(form.price);
@@ -119,13 +119,17 @@ export function AdminView() {
     }
     setSaving(true);
     try {
+      // Image is optional — fall back to a clean placeholder so the product
+      // can always be created even without an image.
+      const imageUrl = form.imageUrl.trim() ||
+        `https://placehold.co/600x750/f6f6f5/141414?text=${encodeURIComponent(form.name.trim())}`;
       const payload = {
         name: form.name.trim(),
         description: form.description.trim(),
         price,
         category: form.category,
         stock,
-        imageUrl: form.imageUrl,
+        imageUrl,
       };
       if (editingId) {
         await api.updateProduct(editingId, payload);
@@ -266,7 +270,7 @@ export function AdminView() {
                 </div>
 
                 <div className="lg:col-span-2">
-                  <FormField label="Image" required>
+                  <FormField label="Image (optional)">
                     <div className="flex flex-col sm:flex-row gap-4">
                       <div className="w-24 h-28 shrink-0 product-stage flex items-center justify-center">
                         {form.imageUrl ? (
@@ -337,7 +341,7 @@ export function AdminView() {
             <div className="overflow-x-auto border border-[var(--line)] rounded-[var(--radius-lg)] gloss-panel bg-white/60 backdrop-blur-xl">
               <table className="w-full text-[14px] min-w-[720px]">
                 <thead>
-                  <tr className="text-left border-b border-[var(--line)] bg-[var(--bg-warm)]">
+                  <tr className="text-left border-b border-[var(--line)] bg-white/40">
                     <th className="py-4 px-5 font-medium eyebrow-tight">Product</th>
                     <th className="py-4 px-5 font-medium eyebrow-tight">Category</th>
                     <th className="py-4 px-5 font-medium eyebrow-tight text-right">Price</th>
@@ -432,7 +436,7 @@ export function AdminView() {
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="bg-white p-6 lg:p-8">
+    <div className="bg-white/60 backdrop-blur-sm p-6 lg:p-8">
       <p className="eyebrow-tight mb-3">{label}</p>
       <p className="font-display text-3xl lg:text-4xl text-[var(--ink)] tabular-nums">{value}</p>
     </div>

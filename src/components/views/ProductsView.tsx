@@ -78,7 +78,7 @@ export function ProductsView() {
       <Divider />
 
       {/* Controls */}
-      <section className="px-5 sm:px-8 lg:px-12 py-8 lg:py-10 sticky top-16 lg:top-20 z-30 bg-white/90 backdrop-blur-xl border-b border-[var(--line)]">
+      <section className="px-5 sm:px-8 lg:px-12 py-8 lg:py-10 sticky top-16 lg:top-20 z-30 bg-white/70 backdrop-blur-xl border-b border-[var(--line)]">
         <div className="max-w-[1400px] mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8">
             {/* Search */}

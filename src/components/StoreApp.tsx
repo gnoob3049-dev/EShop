@@ -59,7 +59,7 @@ function AutoSeeder() {
 
 function Shell() {
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 w-full">
         <CurrentView />

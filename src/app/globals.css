@@ -70,12 +70,15 @@
   --sage-hover: #6f8262;
   --sage-soft: #eef1ea;
 
-  /* Glossy surface tones — layered light for a polished, vitreous feel */
-  --gloss-light: #ffffff;     /* brightest highlight (light source) */
-  --gloss-mid: #fafaf9;       /* upper-mid tone */
-  --gloss-deep: #f2f2f0;      /* lower tone for depth */
-  --gloss-edge: #ececea;      /* far-edge shadow */
-  --gloss-tint: #f6f8f2;      /* faint warm-green ambient tint */
+  /* Glossy surface tones — layered light for a polished, vitreous feel.
+     The base is deliberately darker than pure white so the bright top
+     highlight and edge vignette are clearly VISIBLE as glass reflections. */
+  --gloss-light: #ffffff;      /* brightest highlight (light source) */
+  --gloss-mid: #e2e2de;        /* upper-mid tone */
+  --gloss-deep: #d4d4d0;       /* lower tone for depth */
+  --gloss-edge: #c8c8c3;       /* far-edge shadow (vignette) */
+  --gloss-tint: #e0e8db;       /* faint warm-green ambient tint */
+  --gloss-sheen: rgba(255, 255, 255, 0.6); /* visible diagonal sheen */
 
   /* Map shadcn tokens onto the minimalist palette */
   --background: #ffffff;
@@ -123,23 +126,31 @@
   }
   body {
     /* Glossy background — layered light for a polished, vitreous feel.
-       A bright top light source, a soft ambient glow, and gentle depth
-       toward the bottom. Fixed so the light stays put as you scroll. */
+       The base is a visible warm-grey (#ebebe8 → #dcdcd8) so the bright
+       white top highlight and the edge vignette read clearly as light
+       reflecting off curved glass. Fixed so the light stays put as you
+       scroll. */
     background-color: var(--gloss-deep);
     background-image:
-      /* 1. Primary highlight — bright light source from the top center */
+      /* 1. Primary specular highlight — bright white light from top center */
       radial-gradient(
-        ellipse 140% 65% at 50% -18%,
+        ellipse 130% 60% at 50% -20%,
         var(--gloss-light) 0%,
-        rgba(255, 255, 255, 0) 55%
+        rgba(255, 255, 255, 0) 50%
       ),
-      /* 2. Soft warm-green ambient glow across the upper third */
+      /* 2. Soft warm-green ambient glow lending a glassy tint */
       radial-gradient(
-        ellipse 95% 50% at 50% 0%,
-        rgba(246, 248, 242, 0.6) 0%,
-        rgba(246, 248, 242, 0) 60%
+        ellipse 90% 45% at 50% 0%,
+        rgba(232, 237, 228, 0.7) 0%,
+        rgba(232, 237, 228, 0) 55%
       ),
-      /* 3. Depth — gentle darkening from top to bottom */
+      /* 3. Edge vignette — darkening at the four edges for glass-curvature depth */
+      radial-gradient(
+        ellipse 100% 100% at 50% 50%,
+        rgba(0, 0, 0, 0) 50%,
+        rgba(20, 20, 20, 0.12) 100%
+      ),
+      /* 4. Base depth — top-to-bottom gradient */
       linear-gradient(
         180deg,
         var(--gloss-mid) 0%,
@@ -153,8 +164,9 @@
     font-feature-settings: "ss01", "cv11";
     letter-spacing: -0.011em;
   }
-  /* A faint fixed diagonal sheen across the whole viewport — the final
-     "polished glass" touch. Sits above the bg gradients, below content. */
+  /* A fixed diagonal sheen across the whole viewport — the polished-glass
+     specular reflection. Clearly visible white band top-left, faint dark
+     edge bottom-right. Sits above the bg gradients, below content. */
   body::before {
     content: "";
     position: fixed;
@@ -163,10 +175,10 @@
     pointer-events: none;
     background: linear-gradient(
       125deg,
-      rgba(255, 255, 255, 0.5) 0%,
-      rgba(255, 255, 255, 0) 18%,
-      rgba(255, 255, 255, 0) 82%,
-      rgba(20, 20, 20, 0.025) 100%
+      var(--gloss-sheen) 0%,
+      rgba(255, 255, 255, 0) 22%,
+      rgba(255, 255, 255, 0) 78%,
+      rgba(20, 20, 20, 0.06) 100%
     );
   }
   /* Ensure all app content sits above the fixed sheen overlay. */
@@ -221,14 +233,15 @@
   border: 0;
 }
 
-/* Subtle warm section background — glossy variant */
+/* Subtle warm section background — glossy variant (semi-transparent) */
 .section-warm {
-  background-color: var(--bg-warm);
+  background-color: rgba(250, 250, 249, 0.6);
   background-image: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.6) 0%,
+    rgba(255, 255, 255, 0.5) 0%,
     rgba(255, 255, 255, 0) 35%
   );
+  backdrop-filter: blur(4px);
 }
 
 /* Product stage — borderless tile that floats on a glossy glass shelf */

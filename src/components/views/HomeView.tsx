@@ -153,7 +153,7 @@ export function HomeView() {
                 <button
                   key={cat}
                   onClick={() => navigate("products", { category: cat })}
-                  className="group bg-white p-8 lg:p-10 text-left hover:bg-[var(--bg-warm)] transition-colors duration-300"
+                  className="group bg-white/60 backdrop-blur-sm p-8 lg:p-10 text-left hover:bg-white/80 transition-colors duration-300"
                 >
                   <p className="eyebrow-tight mb-6">
                     {String(i + 1).padStart(2, "0")}

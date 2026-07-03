@@ -129,7 +129,7 @@ export function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-[var(--line)] bg-white">
+        <div className="lg:hidden border-t border-[var(--line)] bg-white/80 backdrop-blur-xl">
           <nav className="px-5 py-4 flex flex-col">
             {[
               { v: "home" as View, l: "Home" },
