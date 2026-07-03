@@ -122,7 +122,7 @@ export function CartView() {
 
           {/* Summary */}
           <div className="lg:sticky lg:top-28 h-fit">
-            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8">
+            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8 bg-white/70 backdrop-blur-xl gloss-panel">
               <SectionLabel className="block mb-6">Order summary</SectionLabel>
               <div className="space-y-3 text-[14px]">
                 <Row label="Subtotal" value={`$${total.toFixed(2)}`} />

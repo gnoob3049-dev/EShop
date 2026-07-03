@@ -31,9 +31,14 @@ export function Navbar() {
       className={cn(
         "sticky top-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-white/85 backdrop-blur-xl border-b border-[var(--line)]"
-          : "bg-white border-b border-transparent"
+          ? "bg-white/75 backdrop-blur-2xl border-b border-[var(--line)] shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_8px_24px_-18px_rgba(20,20,20,0.15)]"
+          : "bg-white/40 backdrop-blur-md border-b border-transparent"
       )}
+      style={{
+        backgroundImage: scrolled
+          ? "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.55) 100%)"
+          : "linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.25) 100%)",
+      }}
     >
       <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between h-16 lg:h-20">

@@ -129,3 +129,36 @@ Verification (Agent Browser, after clearing `.next` for fresh CSS compile):
 
 Stage Summary:
 - ShopEasy UI fully transformed from mechanical split-flap to ultra-premium minimalist (Apple/Stripe Press). Pure white, charcoal text, one sage accent reserved for primary CTAs (Add to bag, Checkout, Place order, Sign in) and sale/low-stock tags. Playfair Display serif hero headings + Inter body. Massive whitespace, editorial asymmetry, borderless floating product cards with gentle hover scale. Pill buttons with invert-on-hover. Sticky frosted header with minimalist cart icon. All backend logic, data models, API routes, auth, cart persistence, admin CRUD preserved and verified working end-to-end.
+
+---
+Task ID: GLOSSY-BG
+Agent: main (frontend)
+Task: Give the whole UI background a glossy effect (on top of the ultra-premium minimalist design)
+
+Work Log:
+- Added a glossy surface-tone palette to `:root` in globals.css: `--gloss-light` (#ffffff, light source), `--gloss-mid` (#fafaf9), `--gloss-deep` (#f2f2f0, depth), `--gloss-edge`, `--gloss-tint` (faint warm-green ambient).
+- Rewrote the `body` background from flat white to a 3-layer glossy gradient, fixed-attached so the light source stays put while scrolling:
+  1. Radial ellipse from top center (50% -18%) — the bright "light hitting glass" highlight, fading by 55%.
+  2. Soft warm-green ambient radial glow across the upper third.
+  3. Linear depth gradient (#fafaf9 → #f2f2f0) top to bottom.
+- Added a `body::before` fixed overlay: a faint 125° diagonal sheen (white at top-left → transparent → 2.5% charcoal at bottom-right) for the final "polished glass" directional-light quality. pointer-events none, z-index 0, with `body > *` lifted to z-index 1 so all content sits above the sheen.
+- Enhanced `.product-stage`: added a top sheen gradient (white 55% → transparent at 28%) so product imagery floats on a glossy glass shelf.
+- Enhanced `.section-warm` with a top sheen gradient to match.
+- Added `.gloss-panel` utility: a `::before` overlay (top white gradient 70%→0 at 22% + inset 1px top highlight shadow) that turns any bordered rounded panel into a polished glass surface. Children lifted to position relative so content paints above the gloss.
+- Added `.btn-gloss` utility (inset top light line + bottom edge shadow) for solid buttons.
+- Enhanced `.btn-primary` and `.btn-accent`: added a top inner gradient highlight (white 14–18% → transparent at 45%) + `inset 0 1px 0 rgba(255,255,255,...)` so the pill buttons read as light catching a curved glossy surface. Hover states reset the gloss cleanly (primary inverts to outline; accent deepens with a refreshed gloss).
+- Enhanced `.input-premium`: added a subtle top sheen gradient + `inset 0 1px 2px` recessed shadow so inputs read as gently recessed glass fields.
+- Updated `Navbar` header: frosted glass with `backdrop-blur-2xl` (12px when at top, stronger when scrolled) + a vertical white gradient (0.6→0.25 at top; 0.85→0.55 when scrolled) + an inset top highlight + soft drop shadow on scroll. Translucent so the glossy background shows through.
+- Applied `.gloss-panel` + frosted glass (`bg-white/70 backdrop-blur-xl`) to the Cart and Checkout summary cards, the Admin add/edit form panel, the Admin product registry table wrapper, and the Admin delete-confirm modal — all now read as polished glass panels floating on the glossy background.
+
+Verification (Agent Browser, after clearing `.next` for a fresh CSS compile):
+- Compiled CSS contains all glossy markers: gloss-panel (3), gloss-light (2), btn-gloss (1), radial-gradient (1), `background-attachment: fixed` (1).
+- Body computed: bgColor rgb(255,255,255); backgroundImage has radial-gradient AND linear-gradient; 3 gradient layers; backgroundAttachment "fixed, fixed, fixed".
+- body::before computed: content "" (rendered), backgroundImage includes gradient, position fixed, z-index 0, pointerEvents none — the diagonal sheen overlay is live.
+- Header computed: backdropFilter blur(12px), backgroundImage includes gradient, translucent bg — frosted glass confirmed.
+- product-stage computed: bg #f6f6f5 with gradient sheen = true.
+- Cart summary gloss-panel computed: backdrop blur(24px), bg 70% white (translucent), ::before gradient = true, ::before inset shadow = true — frosted glass panel with top sheen confirmed.
+- Add-to-bag → cart badge 0→1 → cart summary glass panel renders with gloss. No console/runtime errors. Lint passes clean (0 errors, 0 warnings). Dev server running (PID 8335, port 3000).
+
+Stage Summary:
+- The whole UI now has a glossy effect: the background is a layered, fixed-attached polished-glass surface (bright top light source, warm ambient glow, gentle depth, plus a diagonal sheen), and every key surface — product stages, buttons, inputs, summary cards, admin panels, the sticky header, and modals — carries matching glass highlights so the vitreous quality reads cohesively across the entire storefront. The minimalist palette (pure white / charcoal / single sage accent) and typography are preserved; the gloss adds depth and a premium, polished feel without adding clutter.

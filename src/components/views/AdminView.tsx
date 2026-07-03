@@ -193,7 +193,7 @@ export function AdminView() {
       {showForm && (
         <section className="px-5 sm:px-8 lg:px-12 pb-12 lg:pb-16">
           <div className="max-w-[1400px] mx-auto">
-            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8 lg:p-10 bg-white">
+            <div className="border border-[var(--line)] rounded-[var(--radius-lg)] p-8 lg:p-10 bg-white/80 backdrop-blur-xl gloss-panel">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="font-display text-2xl lg:text-3xl tracking-tight text-[var(--ink)]">
                   {editingId ? "Edit product" : "New product"}
@@ -334,7 +334,7 @@ export function AdminView() {
               <p className="text-[var(--text-secondary)]">Add your first product to get started.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto border border-[var(--line)] rounded-[var(--radius-lg)]">
+            <div className="overflow-x-auto border border-[var(--line)] rounded-[var(--radius-lg)] gloss-panel bg-white/60 backdrop-blur-xl">
               <table className="w-full text-[14px] min-w-[720px]">
                 <thead>
                   <tr className="text-left border-b border-[var(--line)] bg-[var(--bg-warm)]">
@@ -403,7 +403,7 @@ export function AdminView() {
           onClick={() => setDeleteId(null)}
         >
           <div
-            className="bg-white rounded-[var(--radius-lg)] max-w-sm w-full p-8 shadow-lift"
+            className="bg-white/90 backdrop-blur-2xl rounded-[var(--radius-lg)] max-w-sm w-full p-8 shadow-lift gloss-panel"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="size-12 rounded-full bg-[#fdecec] flex items-center justify-center mb-5">
